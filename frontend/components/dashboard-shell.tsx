@@ -11,7 +11,6 @@ import {
   Bot,
 } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { AuthUser } from "@/types/health";
 import { logout } from "@/services/auth-service";
 import { CampaignChatPanel } from "@/components/campaign-chat-panel";
@@ -37,12 +36,12 @@ export function DashboardShell({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const router = useRouter();
-
   async function handleLogout() {
-    await logout();
-    router.push("/");
-    router.refresh();
+    try {
+      await logout();
+    } finally {
+      window.location.assign("/");
+    }
   }
 
   return (
