@@ -18,6 +18,7 @@ const generatedAssetSchema = new Schema(
     content: { type: Schema.Types.Mixed, required: true },
     provider: { type: String, enum: ["template", "gemini"], required: true },
     errorMessage: { type: String },
+    validationErrors: { type: Schema.Types.Mixed, default: [] },
     approvedAt: { type: Date },
   },
   { timestamps: true },

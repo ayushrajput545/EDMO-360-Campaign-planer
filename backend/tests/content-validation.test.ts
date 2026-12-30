@@ -27,9 +27,10 @@ test("rejects Google Ads fields over character limits", () => {
     },
   });
 
-  assert.equal(errors.filter((error) => error.errorType === "CHARACTER_LIMIT").length, 2);
-  assert.equal(errors[0]?.maximumLength, 30);
-  assert.equal(errors[1]?.maximumLength, 90);
+  const characterErrors = errors.filter((error) => error.errorType === "CHARACTER_LIMIT");
+  assert.equal(characterErrors.length, 2);
+  assert.equal(characterErrors[0]?.maximumLength, 30);
+  assert.equal(characterErrors[1]?.maximumLength, 90);
 });
 
 test("rejects registration forms without valid email consent", () => {

@@ -77,7 +77,7 @@ export interface LaunchSummary {
 export interface ValidationError {
   assetId: string;
   fieldName: string;
-  errorType: "CHARACTER_LIMIT" | "PROHIBITED_CLAIM" | "MISSING_CONSENT" | "INVALID_CONSENT";
+  errorType: "CHARACTER_LIMIT" | "PROHIBITED_CLAIM" | "REQUIRED_FIELD" | "MISSING_CONSENT" | "INVALID_CONSENT";
   errorMessage: string;
   currentLength?: number;
   maximumLength?: number;

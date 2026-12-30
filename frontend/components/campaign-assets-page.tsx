@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, RefreshCcw, CheckCircle2, Save } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ApiError } from "@/lib/api-client";
+import { getCharacterLimit, validateAssetContent } from "@/lib/content-validation";
 import {
   approveCampaignAsset,
   fetchCampaignAssets,
@@ -155,7 +156,50 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
   }
 
   function fieldErrors(assetId: string, fieldName: string) {
-    return errors.filter((error) => error.assetId === assetId && error.fieldName === fieldName);
+    const asset = assets.find((item) => item._id === assetId);
+    const frontendErrors = asset
+      ? validateAssetContent(
+          asset.channelName,
+          asset.assetType,
+          draftContent[assetId] ?? asset.content ?? {},
+        )
+          .filter((error) => error.fieldName === fieldName)
+          .map((error) => ({
+            assetId,
+            fieldName,
+            errorType: "REQUIRED_FIELD" as const,
+            errorMessage: error.message,
+            currentLength: error.currentLength,
+            maximumLength: error.maximumLength,
+          }))
+      : [];
+    return [
+      ...frontendErrors,
+      ...errors.filter((error) => error.assetId === assetId && error.fieldName === fieldName),
+    ].filter(
+      (error, index, allErrors) =>
+        allErrors.findIndex(
+          (candidate) =>
+            candidate.fieldName === error.fieldName &&
+            candidate.errorType === error.errorType,
+        ) === index,
+    );
+  }
+
+  function clearFieldErrors(assetId: string, fieldName: string) {
+    setErrors((current) =>
+      current.filter(
+        (error) => !(error.assetId === assetId && error.fieldName === fieldName),
+      ),
+    );
+  }
+
+  function assetHasValidationErrors(asset: GeneratedAsset): boolean {
+    return validateAssetContent(
+      asset.channelName,
+      asset.assetType,
+      draftContent[asset._id] ?? asset.content ?? {},
+    ).length > 0;
   }
 
   const approvedCount = assets.filter((asset) => asset.status === "APPROVED").length;
@@ -246,8 +290,10 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
                   <div key={fieldName}>
                     <div className="flex justify-between gap-3">
                       <p className="text-xs font-medium capitalize text-slate-600">{fieldName.replaceAll(/([A-Z])/g, " $1")}</p>
-                      {typeof value === "string" && asset.channelName === "Google Search Ads" && ["headline", "description"].includes(fieldName) && (
-                        <p className="text-xs text-slate-500">{value.length}/{fieldName === "headline" ? 30 : 90}</p>
+                      {typeof value === "string" && getCharacterLimit(asset.channelName, asset.assetType, fieldName) && (
+                        <p className="text-xs text-slate-500">
+                          {value.length}/{getCharacterLimit(asset.channelName, asset.assetType, fieldName)}
+                        </p>
                       )}
                     </div>
                     {typeof value === "string" ? (
@@ -258,13 +304,37 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
                           ...current,
                           [asset._id]: { ...(current[asset._id] || asset.content), [fieldName]: event.target.value },
                         }))}
+                        onInput={() => clearFieldErrors(asset._id, fieldName)}
+                        className={`mt-2 w-full rounded-lg border p-3 text-sm ${
+                          fieldErrors(asset._id, fieldName).length > 0
+                            ? "border-red-500 ring-2 ring-red-100"
+                            : "border-slate-300"
+                        }`}
+                      />
+                    ) : Array.isArray(value) ? (
+                      <textarea
+                        value={value.map(String).join("\n")}
+                        rows={4}
+                        onChange={(event) => setDraftContent((current) => ({
+                          ...current,
+                          [asset._id]: {
+                            ...(current[asset._id] || asset.content),
+                            [fieldName]: event.target.value.split("\n"),
+                          },
+                        }))}
+                        onInput={() => clearFieldErrors(asset._id, fieldName)}
                         className="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm"
                       />
                     ) : (
                       <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{JSON.stringify(value, null, 2)}</pre>
                     )}
-                    {fieldErrors(asset._id, fieldName).map((error) => (
-                      <p key={error.errorType} className="mt-2 text-xs text-red-600">{error.errorMessage}</p>
+                    {fieldErrors(asset._id, fieldName).map((error, errorIndex) => (
+                      <p
+                        key={`${asset._id}-${fieldName}-${error.errorType}-${errorIndex}`}
+                        className="mt-2 text-xs text-red-600"
+                      >
+                        {error.errorMessage}
+                      </p>
                     ))}
                   </div>
                 ))}
@@ -278,7 +348,7 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
                   <RefreshCcw className="size-4" />
                   Regenerate
                 </button>
-                <button onClick={() => approve(asset._id)} disabled={working === asset._id || asset.status === "APPROVED"} className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-950 px-3 text-sm text-white disabled:opacity-60">
+                <button onClick={() => approve(asset._id)} disabled={working === asset._id || asset.status === "APPROVED" || assetHasValidationErrors(asset)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-950 px-3 text-sm text-white disabled:opacity-60">
                   <CheckCircle2 className="size-4" />
                   {asset.status === "APPROVED" ? "Approved" : "Approve"}
                 </button>

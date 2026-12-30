@@ -3,6 +3,7 @@ import { GeneratedAsset } from "../models/generated-asset.model.js";
 import type { GenerationContext } from "../types/content-generation.js";
 import { getTextGenerator } from "./text-generator.service.js";
 import { TemplateGenerator } from "./template-generator.service.js";
+import { validateAsset } from "./content-validation.service.js";
 
 export async function generateCampaignAssets(
   campaignId: string,
@@ -50,8 +51,13 @@ export async function generateCampaignAssets(
       console.error(`Generation failed for ${channelName}; template fallback used.`, error);
     }
 
-    assets.push(
-      await GeneratedAsset.findOneAndUpdate(
+    const validationErrors = validateAsset({
+      _id: campaign._id,
+      channelName,
+      assetType: generated.assetType,
+      content: generated.content,
+    });
+    const savedAsset = await GeneratedAsset.findOneAndUpdate(
         { campaign: campaign._id, channelName, assetType: generated.assetType },
         {
           campaign: campaign._id,
@@ -60,11 +66,14 @@ export async function generateCampaignAssets(
           status: "DRAFT",
           content: generated.content,
           provider: providerName,
-          errorMessage: undefined,
+          validationErrors,
+          errorMessage: validationErrors.length > 0 ? "Generated content failed validation" : undefined,
         },
         { upsert: true, new: true, setDefaultsOnInsert: true },
-      ),
-    );
+      );
+    savedAsset.validationErrors = validateAsset(savedAsset);
+    await savedAsset.save();
+    assets.push(savedAsset);
     }
   }
 
@@ -114,7 +123,8 @@ export async function regenerateCampaignAsset(
   existing.content = result.content;
   existing.assetType = result.assetType;
   existing.provider = providerName;
-  existing.errorMessage = undefined;
+  existing.validationErrors = validateAsset(existing);
+  existing.errorMessage = existing.validationErrors.length > 0 ? "Generated content failed validation" : undefined;
   await existing.save();
   return existing;
 }

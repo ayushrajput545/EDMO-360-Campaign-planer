@@ -257,7 +257,8 @@ campaignRoutes.put("/:id/assets/:assetId", async (request: Request, response: Re
   asset.content = content;
   asset.status = "DRAFT";
   asset.approvedAt = undefined;
-  asset.errorMessage = undefined;
+  asset.validationErrors = validateAsset(asset);
+  asset.errorMessage = asset.validationErrors.length > 0 ? "Edited content failed validation" : undefined;
   await asset.save();
   const actor = await User.findById(request.user?.id).select("email");
   await createAuditLog({
