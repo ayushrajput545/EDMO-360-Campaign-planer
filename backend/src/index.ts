@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { authRoutes } from './routes/auth.routes.js';
 import { campaignRoutes } from './routes/campaign.routes.js';
+import { chatRoutes } from './routes/chat.routes.js';
 
 dotenv.config({ quiet: true });
 const app = express()
@@ -24,6 +25,7 @@ app.use(helmet());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/campaigns', campaignRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.get('/', (req: Request, res: Response) => {
     res.status(200).json({

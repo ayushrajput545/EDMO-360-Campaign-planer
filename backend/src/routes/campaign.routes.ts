@@ -128,6 +128,13 @@ campaignRoutes.post("/:id/recommendations", async (request: Request, response: R
 });
 
 campaignRoutes.post("/:id/approve", async (request: Request, response: Response) => {
+  if (request.body.confirmed !== true) {
+    response.status(400).json({
+      success: false,
+      error: { code: "CONFIRMATION_REQUIRED", message: "Explicit confirmation is required to approve the campaign plan" },
+    });
+    return;
+  }
   const campaign = await Campaign.findOne({ _id: request.params.id, createdBy: request.user?.id });
   if (!campaign) {
     response.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Campaign not found" } });
@@ -192,6 +199,13 @@ campaignRoutes.post("/:id/assets/:assetId/regenerate", async (request: Request, 
 });
 
 campaignRoutes.post("/:id/assets/:assetId/approve", async (request: Request, response: Response) => {
+  if (request.body.confirmed !== true) {
+    response.status(400).json({
+      success: false,
+      error: { code: "CONFIRMATION_REQUIRED", message: "Explicit confirmation is required to approve this asset" },
+    });
+    return;
+  }
   const campaign = await Campaign.findOne({ _id: String(request.params.id), createdBy: request.user?.id });
   if (!campaign) {
     response.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Campaign not found" } });
@@ -294,6 +308,13 @@ campaignRoutes.post("/:id/assets/:assetId/reject", async (request: Request, resp
 });
 
 campaignRoutes.post("/:id/launch", async (request: Request, response: Response) => {
+  if (request.body.confirmed !== true) {
+    response.status(400).json({
+      success: false,
+      error: { code: "CONFIRMATION_REQUIRED", message: "Explicit confirmation is required to launch this campaign" },
+    });
+    return;
+  }
   const campaign = await Campaign.findOne({ _id: String(request.params.id), createdBy: request.user?.id });
   if (!campaign) {
     response.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Campaign not found" } });

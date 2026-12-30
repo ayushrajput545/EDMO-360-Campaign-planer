@@ -83,6 +83,10 @@ export function RecommendationPage({ user, campaignId }: { user: AuthUser; campa
 
     setSaving(true);
     try {
+      if (!window.confirm("Confirm approval of this campaign plan?")) {
+        setSaving(false);
+        return;
+      }
       await saveRecommendations(campaignId, recommendations);
       await approveCampaign(campaignId);
       router.push("/campaign-drafts");

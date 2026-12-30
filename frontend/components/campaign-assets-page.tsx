@@ -100,6 +100,10 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
   }
 
   async function approve(assetId: string) {
+    const asset = assets.find((item) => item._id === assetId);
+    if (!asset || !window.confirm(`Approve ${asset.channelName} ${asset.assetType.replaceAll("_", " ").toLowerCase()}?`)) {
+      return;
+    }
     setWorking(assetId);
     setErrors([]);
     try {
@@ -141,6 +145,7 @@ export function CampaignAssetsPage({ user, campaignId }: { user: AuthUser; campa
   }
 
   async function launch() {
+    if (!window.confirm("Confirm launch for this campaign?")) return;
     setWorking("launch");
     setNotice("");
     try {

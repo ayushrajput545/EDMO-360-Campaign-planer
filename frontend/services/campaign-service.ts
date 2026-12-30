@@ -30,7 +30,7 @@ export function saveRecommendations(
 }
 
 export function approveCampaign(campaignId: string): Promise<Campaign> {
-  return postApi<Campaign>(`/api/campaigns/${campaignId}/approve`, {});
+  return postApi<Campaign>(`/api/campaigns/${campaignId}/approve`, { confirmed: true });
 }
 
 export function fetchCampaignAssets(campaignId: string): Promise<GeneratedAsset[]> {
@@ -49,7 +49,7 @@ export async function approveCampaignAsset(
   campaignId: string,
   assetId: string,
 ): Promise<GeneratedAsset> {
-  return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/approve`, {});
+  return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/approve`, { confirmed: true });
 }
 
 export function updateCampaignAsset(
@@ -65,9 +65,26 @@ export function rejectCampaignAsset(campaignId: string, assetId: string): Promis
 }
 
 export function launchCampaign(campaignId: string): Promise<{ campaign: Campaign; launchSummary: LaunchSummary }> {
-  return postApi<{ campaign: Campaign; launchSummary: LaunchSummary }>(`/api/campaigns/${campaignId}/launch`, {});
+  return postApi<{ campaign: Campaign; launchSummary: LaunchSummary }>(`/api/campaigns/${campaignId}/launch`, { confirmed: true });
 }
 
 export function fetchActivityLogs(): Promise<AuditLog[]> {
   return getApi<AuditLog[]>("/api/campaigns/activity");
+}
+
+export function createCampaignFromChat(message: string): Promise<{
+  message: string;
+  campaign: Campaign;
+  brief: {
+    eventType: string;
+    program: string;
+    title: string;
+    eventDate: string;
+    eventTime: string;
+    targetAudience: string;
+    registrationGoal: number;
+    totalBudget: number;
+  };
+}> {
+  return postApi("/api/chat/campaigns", { message });
 }

@@ -186,6 +186,30 @@ GET /api/campaigns/activity
 
 The Activity Logs page supports action and campaign filtering.
 
+## Campaign AI chat
+
+Marketing users can enter natural-language campaign instructions in the optional dashboard chat panel. The Express backend sends the instruction to Gemini for structured campaign extraction, creates a campaign and recommendations through the existing workflow, and links to the recommendation and asset pages.
+
+Set `GEMINI_API_KEY` and `GEMINI_MODEL` to enable chat. If Gemini is unavailable or not configured, chat returns a clear server error rather than exposing credentials or running a separate workflow.
+
+Chat endpoint:
+
+```text
+POST /api/chat/campaigns
+```
+
+Approval and launch actions always require explicit confirmation. Asset and launch APIs reject requests without `confirmed: true`, and the existing UI presents an explicit confirmation step.
+
+Manual test:
+
+1. Sign in as the Marketing demo user.
+2. Enter: `Plan a webinar for the Online MBA on January 14 with a $4,000 budget.`
+3. Review the extracted campaign brief and recommendations.
+4. Confirm campaign plan approval.
+5. Generate or refresh assets.
+6. Confirm each asset approval separately.
+7. Confirm the campaign launch summary.
+
 ## Manual authentication test
 
 1. Start MongoDB and the backend.

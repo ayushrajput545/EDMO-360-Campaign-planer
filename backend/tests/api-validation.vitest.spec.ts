@@ -29,6 +29,21 @@ beforeEach(() => {
 });
 
 describe("asset approval API", () => {
+  it("requires explicit confirmation before asset approval", async () => {
+    const campaignId = "507f1f77bcf86cd799439011";
+    const assetId = "507f1f77bcf86cd799439012";
+    const token = jwt.sign(
+      { sub: "507f1f77bcf86cd799439013", role: "MARKETING" },
+      process.env.JWT_SECRET as string,
+    );
+
+    await request(app)
+      .post(`/api/campaigns/${campaignId}/assets/${assetId}/approve`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({})
+      .expect(400);
+  });
+
   it("rejects invalid content through a direct API request", async () => {
     const campaignId = "507f1f77bcf86cd799439011";
     const assetId = "507f1f77bcf86cd799439012";
@@ -53,6 +68,7 @@ describe("asset approval API", () => {
     const response = await request(app)
       .post(`/api/campaigns/${campaignId}/assets/${assetId}/approve`)
       .set("Authorization", `Bearer ${token}`)
+      .send({ confirmed: true })
       .expect(422);
 
     expect(response.body.error.code).toBe("ASSET_VALIDATION_FAILED");

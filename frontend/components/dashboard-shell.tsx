@@ -8,12 +8,13 @@ import {
   PlusCircle,
   LogOut,
   Menu,
-  Bell,
+  Bot,
 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AuthUser } from "@/types/health";
 import { logout } from "@/services/auth-service";
+import { CampaignChatPanel } from "@/components/campaign-chat-panel";
 
 const navigation = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
@@ -35,6 +36,7 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const router = useRouter();
 
   async function handleLogout() {
@@ -112,12 +114,39 @@ export function DashboardShell({
               <p className="hidden text-sm text-slate-500 sm:block">{description}</p>
             </div>
           </div>
-          <button aria-label="Notifications" className="grid size-9 place-items-center rounded-lg border border-slate-200">
-            <Bell className="size-4" />
+          <button
+            aria-label="Open campaign assistant"
+            onClick={() => setChatOpen(true)}
+            className="grid size-9 place-items-center rounded-lg border border-slate-200 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            <Bot className="size-4" />
           </button>
         </header>
         <main className="p-4 sm:p-8">{children}</main>
       </div>
+      {chatOpen && (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4">
+          <section className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div>
+                <h2 className="font-semibold">Campaign AI Assistant</h2>
+                <p className="text-sm text-slate-500">Choose a prompt or enter your own campaign instruction.</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close campaign assistant"
+                onClick={() => setChatOpen(false)}
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100"
+              >
+                ×
+              </button>
+            </div>
+            <div className="overflow-y-auto">
+              <CampaignChatPanel />
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
