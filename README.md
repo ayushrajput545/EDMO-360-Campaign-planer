@@ -210,6 +210,16 @@ Manual test:
 6. Confirm each asset approval separately.
 7. Confirm the campaign launch summary.
 
+## Render deployment entry point
+
+The backend build emits `backend/dist/index.js`, matching the production start command:
+
+```json
+"start": "node dist/index.js"
+```
+
+Ensure Render uses `backend` as the root directory and sets `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS`, and the remaining environment variables.
+
 ## Manual authentication test
 
 1. Start MongoDB and the backend.
