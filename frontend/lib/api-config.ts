@@ -1,4 +1,5 @@
-const configuredBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+// const configuredBaseUrl = "http://localhost:5000"
+const configuredBaseUrl = "http://localhost:5000"
 
 export const apiBaseUrl = (configuredBaseUrl || "http://localhost:5000").replace(/\/$/, "");
 
