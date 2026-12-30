@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   Megaphone,
   PlusCircle,
-  Settings,
   LogOut,
   Menu,
   Bell,
@@ -22,7 +21,6 @@ const navigation = [
   { label: "Create Campaign", href: "/campaigns/new", icon: PlusCircle },
   { label: "Campaign Drafts", href: "/campaign-drafts", icon: Megaphone },
   { label: "Activity Logs", href: "/activity", icon: Activity },
-  { label: "Settings", href: "/settings", icon: Settings },
 ];
 
 export function DashboardShell({

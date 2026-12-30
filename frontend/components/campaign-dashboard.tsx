@@ -30,7 +30,7 @@ export function CampaignDashboard({ user }: { user: AuthUser }) {
 
   const draft = campaigns.filter((campaign) => campaign.status === "DRAFT").length;
   const approved = campaigns.filter((campaign) => campaign.status === "APPROVED").length;
-  const launched = campaigns.filter((campaign) => ["LAUNCHING", "LIVE"].includes(campaign.status)).length;
+  const launched = campaigns.filter((campaign) => ["LAUNCHING", "LAUNCHED", "LIVE"].includes(campaign.status)).length;
   const stats = [
     { label: "Total campaigns", value: campaigns.length, icon: Megaphone, tone: "bg-indigo-50 text-indigo-600" },
     { label: "Draft campaigns", value: draft, icon: FileEdit, tone: "bg-amber-50 text-amber-600" },
