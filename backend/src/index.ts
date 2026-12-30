@@ -36,9 +36,12 @@ app.get('/', (req: Request, res: Response) => {
 
 const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
     console.error(error);
-    response.status(500).json({
+    const statusCode = typeof error === "object" && error !== null && "statusCode" in error && typeof error.statusCode === "number"
+        ? error.statusCode
+        : 500;
+    response.status(statusCode).json({
         success: false,
-        error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' },
+        error: { code: statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR', message: error instanceof Error ? error.message : 'An unexpected error occurred' },
     });
 };
 
