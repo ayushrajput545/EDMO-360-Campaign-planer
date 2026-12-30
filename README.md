@@ -7,7 +7,7 @@ The project includes campaign briefs, rule-based channel recommendations, editab
 ## Live Demo & Walkthrough
 
 - **Live Application:** [https://edmo-360-campaign-planer-qdp6.vercel.app]
-- **YouTube Walkthrough:** [INSERT_YOUTUBE_VIDEO_LINK]
+- **YouTube Walkthrough:** [https://youtu.be/2g672E9vCWA]
 
 
 ## 1. Project Overview
