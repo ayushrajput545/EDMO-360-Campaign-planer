@@ -127,6 +127,47 @@ Endpoints:
 
 Approval requires at least one selected channel and a selected budget no greater than the campaign's paid budget. Budget and registration calculations are recalculated and enforced by the backend.
 
+## Content generation
+
+Set `TEXT_GENERATION_PROVIDER=template` for offline template generation or `TEXT_GENERATION_PROVIDER=gemini` to use the official Google Gemini SDK. The template provider is mandatory and is used automatically when Gemini is unavailable or fails.
+
+Gemini settings:
+
+```env
+TEXT_GENERATION_PROVIDER=template
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.0-flash
+```
+
+Never expose `GEMINI_API_KEY` to the frontend. All Gemini requests are made from the Express backend.
+
+Asset APIs:
+
+- `POST /api/campaigns/:id/assets/generate`
+- `GET /api/campaigns/:id/assets`
+- `POST /api/campaigns/:id/assets/:assetId/regenerate`
+
+Assets can only be generated for approved campaigns. Gemini responses are required to be structured JSON and are validated before persistence.
+
+## Campaign asset validation
+
+Backend approval validates the latest saved asset before changing its status to `APPROVED`.
+
+The centralized validation engine enforces:
+
+- Google Search Ads headlines: maximum 30 characters
+- Google Search Ads descriptions: maximum 90 characters
+- Rule-based detection of guaranteed admission, employment, salary, career, and educational outcomes
+- Registration forms must contain explicitly identifiable email consent represented as a checkbox with clear consent wording
+
+Validation errors contain the asset ID, field name, error type, message, and character counts where applicable. Frontend counts are informational; approval remains blocked independently by backend validation.
+
+Run validation tests:
+
+```powershell
+npm test --prefix backend
+```
+
 ## Manual authentication test
 
 1. Start MongoDB and the backend.

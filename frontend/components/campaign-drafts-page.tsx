@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { fetchCampaigns } from "@/services/campaign-service";
@@ -38,6 +39,9 @@ export function CampaignDraftsPage({ user }: { user: AuthUser }) {
               <h2 className="mt-4 font-semibold">{campaign.title}</h2>
               <p className="mt-2 text-sm text-slate-500">{campaign.program} · {campaign.eventType}</p>
               <p className="mt-4 text-sm text-slate-600">{campaign.recommendations?.filter((item) => item.selected).length || 0} selected channels</p>
+              <Link href={`/campaigns/${campaign._id}/assets`} className="mt-5 inline-block text-sm font-semibold text-indigo-600">
+                Review and approve assets
+              </Link>
             </article>
           ))}
         </div>

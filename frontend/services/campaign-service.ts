@@ -2,6 +2,7 @@ import { getApi, postApi } from "@/lib/api-client";
 import type {
   Campaign,
   CampaignBriefInput,
+  GeneratedAsset,
   Recommendation,
   RecommendationResponse,
   RecommendationSummary,
@@ -28,4 +29,23 @@ export function saveRecommendations(
 
 export function approveCampaign(campaignId: string): Promise<Campaign> {
   return postApi<Campaign>(`/api/campaigns/${campaignId}/approve`, {});
+}
+
+export function fetchCampaignAssets(campaignId: string): Promise<GeneratedAsset[]> {
+  return getApi<GeneratedAsset[]>(`/api/campaigns/${campaignId}/assets`);
+}
+
+export function generateCampaignAssets(campaignId: string): Promise<GeneratedAsset[]> {
+  return postApi<GeneratedAsset[]>(`/api/campaigns/${campaignId}/assets/generate`, {});
+}
+
+export function regenerateCampaignAsset(campaignId: string, assetId: string): Promise<GeneratedAsset> {
+  return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/regenerate`, {});
+}
+
+export async function approveCampaignAsset(
+  campaignId: string,
+  assetId: string,
+): Promise<GeneratedAsset> {
+  return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/approve`, {});
 }

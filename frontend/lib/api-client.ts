@@ -8,6 +8,7 @@ export interface ApiResponse<T> {
 interface ApiErrorBody {
   error?: {
     message?: string;
+    details?: unknown;
   };
 }
 
@@ -15,6 +16,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    public readonly details?: unknown,
   ) {
     super(message);
   }
@@ -33,7 +35,11 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
 
   const body = (await response.json().catch(() => null)) as (ApiResponse<T> & ApiErrorBody) | null;
   if (!response.ok) {
-    throw new ApiError(body?.error?.message || `Request failed with status ${response.status}`, response.status);
+    throw new ApiError(
+      body?.error?.message || `Request failed with status ${response.status}`,
+      response.status,
+      (body as ApiErrorBody & { error?: { details?: unknown } })?.error?.details,
+    );
   }
   if (!body) throw new ApiError("The API returned an invalid response", response.status);
   return body.data;

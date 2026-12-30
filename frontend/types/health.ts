@@ -52,6 +52,28 @@ export interface RecommendationSummary {
   registrationGoal: number;
 }
 
+export type AssetStatus = "GENERATED" | "REGENERATING" | "FAILED" | "APPROVED";
+
+export interface ValidationError {
+  assetId: string;
+  fieldName: string;
+  errorType: "CHARACTER_LIMIT" | "PROHIBITED_CLAIM" | "MISSING_CONSENT" | "INVALID_CONSENT";
+  errorMessage: string;
+  currentLength?: number;
+  maximumLength?: number;
+}
+
+export interface GeneratedAsset {
+  _id: string;
+  campaign: string;
+  channelName: string;
+  assetType: "ADVERTISEMENT_COPY" | "LANDING_PAGE" | "REGISTRATION_FORM";
+  status: AssetStatus;
+  content: Record<string, unknown>;
+  provider: "template" | "gemini";
+  approvedAt?: string;
+}
+
 export interface RecommendationResponse {
   campaign: Campaign;
   recommendations: Recommendation[];
