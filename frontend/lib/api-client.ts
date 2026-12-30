@@ -5,16 +5,44 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export async function getApi<T>(path: string): Promise<T> {
+interface ApiErrorBody {
+  error?: {
+    message?: string;
+  };
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init: RequestInit): Promise<T> {
   const response = await fetch(apiUrl(path), {
-    method: "GET",
-    headers: { Accept: "application/json" },
+    ...init,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
   });
 
+  const body = (await response.json().catch(() => null)) as (ApiResponse<T> & ApiErrorBody) | null;
   if (!response.ok) {
-    throw new Error(`API request failed with status ${response.status}`);
+    throw new ApiError(body?.error?.message || `Request failed with status ${response.status}`, response.status);
   }
-
-  const body = (await response.json()) as ApiResponse<T>;
+  if (!body) throw new ApiError("The API returned an invalid response", response.status);
   return body.data;
+}
+
+export async function getApi<T>(path: string): Promise<T> {
+  return request<T>(path, { method: "GET" });
+}
+
+export async function postApi<T>(path: string, payload: unknown): Promise<T> {
+  return request<T>(path, { method: "POST", body: JSON.stringify(payload) });
 }

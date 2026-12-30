@@ -1,5 +1,12 @@
-import { CampaignPlannerPage } from "@/components/campaign-planner-page";
+"use client";
+
+import { AuthenticatedApp } from "@/components/authenticated-app";
+import { CampaignDashboard } from "@/components/campaign-dashboard";
 
 export default function Home() {
-  return <CampaignPlannerPage />;
+  return (
+    <AuthenticatedApp>
+      {(user) => <CampaignDashboard user={user} />}
+    </AuthenticatedApp>
+  );
 }

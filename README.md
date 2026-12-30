@@ -65,3 +65,76 @@ Gemini integration is intentionally deferred. Database-backed features can be ad
 2. Set `CORS_ORIGINS` to a comma-separated list of allowed frontend origins.
 3. Set `MONGO_URI` to your MongoDB connection string.
 4. Add provider secrets only to local environment files or deployment secret stores; never commit secrets.
+
+## Authentication API
+
+The authentication API uses short-lived JWTs stored in HTTP-only cookies. A bearer token is also accepted for API clients.
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Public | Register a user |
+| `POST` | `/api/auth/login` | Public | Create a session |
+| `POST` | `/api/auth/logout` | Public | Clear the session cookie |
+| `GET` | `/api/auth/me` | Authenticated | Return the current user |
+| `POST` | `/api/campaigns` | `MARKETING` | Create a campaign |
+| `GET` | `/api/campaigns` | `MARKETING` | List campaigns |
+
+Registration and login JSON:
+
+```json
+{
+  "name": "Demo User",
+  "email": "demo@example.edu",
+  "password": "AtLeast8Characters",
+  "role": "MARKETING"
+}
+```
+
+Login requires only `email` and `password`.
+
+Unauthenticated protected requests return `401`. Authenticated users without the required role return `403`.
+
+## Development demo users
+
+Run:
+
+```powershell
+npm run seed:dev --prefix backend
+```
+
+Development-only credentials:
+
+- Marketing: `marketing@connected.example.edu` / `MarketingDemo!2026`
+- Admissions: `admissions@connected.example.edu` / `AdmissionsDemo!2026`
+
+The seed is blocked when `NODE_ENV=production`. It does not overwrite existing users.
+
+## Campaign recommendations
+
+Rule-based channel recommendations are generated server-side from saved campaign briefs. Channel names, audiences, objectives, reasons, default budget percentages, and CPR values are configured in `backend/src/config/recommendation-channels.ts`.
+
+Estimated registrations use integer rounding:
+
+```text
+estimated registrations = round(channel budget / cost per registration)
+```
+
+Endpoints:
+
+- `GET /api/campaigns/:id/recommendations` generates or retrieves recommendations.
+- `POST /api/campaigns/:id/recommendations` persists selected channels and editable budgets.
+- `POST /api/campaigns/:id/approve` validates and approves the campaign plan.
+
+Approval requires at least one selected channel and a selected budget no greater than the campaign's paid budget. Budget and registration calculations are recalculated and enforced by the backend.
+
+## Manual authentication test
+
+1. Start MongoDB and the backend.
+2. Run `npm run seed:dev --prefix backend`.
+3. Log in using the marketing demo user with an HTTP client that stores cookies.
+4. Request `/api/auth/me` and confirm the marketing user is returned.
+5. Request `POST /api/campaigns` and confirm HTTP `201`.
+6. Log in as the admissions demo user.
+7. Request `GET /api/campaigns` and confirm HTTP `403`.
+8. Request `/api/auth/me` without a cookie or bearer token and confirm HTTP `401`.
+9. Request `/api/auth/logout` and confirm the cookie is cleared.
