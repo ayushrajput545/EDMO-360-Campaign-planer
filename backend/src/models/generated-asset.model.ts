@@ -11,8 +11,8 @@ const generatedAssetSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["GENERATED", "REGENERATING", "FAILED", "APPROVED"],
-      default: "GENERATED",
+      enum: ["DRAFT", "APPROVED", "REJECTED"],
+      default: "DRAFT",
       required: true,
     },
     content: { type: Schema.Types.Mixed, required: true },

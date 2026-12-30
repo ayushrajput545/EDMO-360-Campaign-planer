@@ -52,3 +52,7 @@ export async function getApi<T>(path: string): Promise<T> {
 export async function postApi<T>(path: string, payload: unknown): Promise<T> {
   return request<T>(path, { method: "POST", body: JSON.stringify(payload) });
 }
+
+export async function putApi<T>(path: string, payload: unknown): Promise<T> {
+  return request<T>(path, { method: "PUT", body: JSON.stringify(payload) });
+}

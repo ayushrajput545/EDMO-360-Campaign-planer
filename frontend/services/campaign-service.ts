@@ -1,4 +1,4 @@
-import { getApi, postApi } from "@/lib/api-client";
+import { getApi, postApi, putApi } from "@/lib/api-client";
 import type {
   Campaign,
   CampaignBriefInput,
@@ -6,6 +6,8 @@ import type {
   Recommendation,
   RecommendationResponse,
   RecommendationSummary,
+  AuditLog,
+  LaunchSummary,
 } from "@/types/health";
 
 export function fetchCampaigns(): Promise<Campaign[]> {
@@ -48,4 +50,24 @@ export async function approveCampaignAsset(
   assetId: string,
 ): Promise<GeneratedAsset> {
   return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/approve`, {});
+}
+
+export function updateCampaignAsset(
+  campaignId: string,
+  assetId: string,
+  content: Record<string, unknown>,
+): Promise<GeneratedAsset> {
+  return putApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}`, { content });
+}
+
+export function rejectCampaignAsset(campaignId: string, assetId: string): Promise<GeneratedAsset> {
+  return postApi<GeneratedAsset>(`/api/campaigns/${campaignId}/assets/${assetId}/reject`, {});
+}
+
+export function launchCampaign(campaignId: string): Promise<{ campaign: Campaign; launchSummary: LaunchSummary }> {
+  return postApi<{ campaign: Campaign; launchSummary: LaunchSummary }>(`/api/campaigns/${campaignId}/launch`, {});
+}
+
+export function fetchActivityLogs(): Promise<AuditLog[]> {
+  return getApi<AuditLog[]>("/api/campaigns/activity");
 }

@@ -52,7 +52,27 @@ export interface RecommendationSummary {
   registrationGoal: number;
 }
 
-export type AssetStatus = "GENERATED" | "REGENERATING" | "FAILED" | "APPROVED";
+export type AssetStatus = "DRAFT" | "APPROVED" | "REJECTED";
+
+export interface AuditLog {
+  _id: string;
+  userId: string;
+  userEmail: string;
+  action: "CAMPAIGN_PLAN_APPROVED" | "ASSET_APPROVED" | "ASSET_EDITED" | "ASSET_REGENERATED" | "CAMPAIGN_LAUNCHED";
+  campaignId: { _id: string; title: string } | string;
+  assetId?: string;
+  metadata: Record<string, unknown>;
+  timestamp: string;
+}
+
+export interface LaunchSummary {
+  campaignName: string;
+  selectedChannels: string[];
+  totalAllocatedBudget: number;
+  estimatedRegistrations: number;
+  approvedAssetCount: number;
+  launchedAt: string;
+}
 
 export interface ValidationError {
   assetId: string;
@@ -69,7 +89,7 @@ export interface GeneratedAsset {
   channelName: string;
   assetType: "ADVERTISEMENT_COPY" | "LANDING_PAGE" | "REGISTRATION_FORM";
   status: AssetStatus;
-  content: Record<string, unknown>;
+  content: Record<string, unknown> | null;
   provider: "template" | "gemini";
   approvedAt?: string;
 }

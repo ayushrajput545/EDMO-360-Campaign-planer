@@ -1,5 +1,5 @@
 export type AssetType = "ADVERTISEMENT_COPY" | "LANDING_PAGE" | "REGISTRATION_FORM";
-export type AssetStatus = "GENERATED" | "REGENERATING" | "FAILED" | "APPROVED";
+export type AssetStatus = "DRAFT" | "APPROVED" | "REJECTED";
 
 export interface GenerationContext {
   eventType: string;

@@ -5,6 +5,7 @@ export const CAMPAIGN_STATUSES = [
   "PENDING_APPROVAL",
   "APPROVED",
   "LAUNCHING",
+  "LAUNCHED",
   "LIVE",
   "COMPLETED",
 ] as const;
@@ -37,6 +38,18 @@ const campaignSchema = new Schema(
     status: { type: String, enum: CAMPAIGN_STATUSES, default: "DRAFT" },
     recommendations: { type: [recommendationSchema], default: [] },
     approvedAt: { type: Date },
+    launchedAt: { type: Date },
+    launchedChannels: {
+      type: [
+        {
+          channelName: { type: String, required: true },
+          budget: { type: Number, required: true, min: 0 },
+          estimatedRegistrations: { type: Number, required: true, min: 0 },
+        },
+      ],
+      default: [],
+    },
+    launchSummary: { type: Schema.Types.Mixed },
   },
   { timestamps: true },
 );

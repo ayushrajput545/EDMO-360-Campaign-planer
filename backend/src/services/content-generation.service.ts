@@ -57,7 +57,7 @@ export async function generateCampaignAssets(
           campaign: campaign._id,
           channelName,
           assetType: generated.assetType,
-          status: "GENERATED",
+          status: "DRAFT",
           content: generated.content,
           provider: providerName,
           errorMessage: undefined,
@@ -109,7 +109,8 @@ export async function regenerateCampaignAsset(
     providerName = "template";
     console.error(`Regeneration failed for ${existing.channelName}; template fallback used.`, error);
   }
-  existing.status = "GENERATED";
+  existing.status = "DRAFT";
+  existing.approvedAt = undefined;
   existing.content = result.content;
   existing.assetType = result.assetType;
   existing.provider = providerName;

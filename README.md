@@ -168,6 +168,24 @@ Run validation tests:
 npm test --prefix backend
 ```
 
+## Campaign launch and audit logging
+
+Approved campaigns with every required asset approved can be simulated through:
+
+```text
+POST /api/campaigns/:id/launch
+```
+
+Launch is idempotent and records a launch timestamp, launched channel details, and a launch summary. The confirmation UI displays campaign name, selected channels, allocated budget, estimated registrations, and approved asset count before explicit confirmation.
+
+Server-generated audit logs cover plan approval, asset approval/edit/regeneration, and campaign launch. Activity logs are available through:
+
+```text
+GET /api/campaigns/activity
+```
+
+The Activity Logs page supports action and campaign filtering.
+
 ## Manual authentication test
 
 1. Start MongoDB and the backend.
